@@ -13,3 +13,32 @@
 - Rules: tolerant Codable decoding for persisted models; Core API used by the app/keyboard must be `public`; no networking code; never hard-code the app group (use `AppGroup`).
 - Distribution: the developer name shown in store listings and sources is **evropiani** (not a personal name). The owner maintains their own third-party store source and updates it manually with a script: releases update no store source or gist (the gist automation was removed); `distribution/keibord-source.json` is only a reference copy of the AltStore format and is not synced after releases.
 - Releases: when a change is done and CI is green, publish it right away without asking (bump `MARKETING_VERSION`/`CURRENT_PROJECT_VERSION` in project.yml, write docs/RELEASE_NOTES.md, then run the Build workflow with `release_tag` vX.Y.Z).
+
+## Secrets, signing and privacy
+
+These apply to every evropiani repository, public or private.
+
+- **Never commit a secret, not even a "public" or test one.** That covers
+  signing keys and keystores (`.p12`, `.jks`, `.keystore`, `.p8`, `.pem`,
+  `.mobileprovision`), API keys, tokens, passwords, `.env` files and
+  backups or databases with personal data. Anyone holding a signing key can
+  publish an update that installs over the real app, so a key in a public
+  repository is a security hole even when the README calls it public.
+- **Keys and credentials live only in GitHub Actions secrets** (and the
+  owner's offline backup). Workflows read them from `secrets.*`; a release
+  without its secret must stop with an error, never fall back to a key in
+  the repository. CI checks that need a key make a throwaway one on the
+  runner.
+- **Check before every commit:** `git diff --cached` contains no key, token
+  or password, and `.gitignore` covers the key and credential file types
+  above. If a secret was ever pushed, treat it as leaked: rotate it first,
+  then remove it, and tell the owner. Deleting it in a new commit is not
+  enough, because it stays in the history.
+- **No personal data in public repositories:** no real names other than
+  "evropiani", no private email addresses, no home addresses or phone
+  numbers, no screenshots showing personal accounts. Commits use the
+  GitHub noreply address.
+- **Keep the repository tidy:** a one-line GitHub description and topics,
+  a README, a LICENSE and a `.gitignore`. Build output, downloaded binaries
+  and generated files stay out of git; large binary assets that change
+  often belong in release assets or Git LFS, not in the history.
